@@ -24,7 +24,7 @@ export const analyzeJournalWithAI = async (apiKey, entryText, recentHistory = []
 
   try {
     const ai = new GoogleGenerativeAI(apiKey);
-    const model = ai.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash' });
     const prompt = analyzeJournalPrompt(entryText, JSON.stringify(recentHistory));
     
     const result = await model.generateContent(prompt);
@@ -44,7 +44,7 @@ export const chatWithAI = async (apiKey, examContext, recentJournals, conversati
 
   try {
     const ai = new GoogleGenerativeAI(apiKey);
-    const model = ai.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash' });
     const prompt = chatCounselorPrompt(examContext, recentJournals, conversationHistory);
     
     const result = await model.generateContent(prompt);
@@ -63,7 +63,7 @@ export const generateReflectionWithAI = async (apiKey, todayJournals, examContex
 
   try {
     const ai = new GoogleGenerativeAI(apiKey);
-    const model = ai.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash' });
     const prompt = dailyReflectionPrompt(todayJournals, examContext);
     
     const result = await model.generateContent(prompt);
@@ -225,8 +225,13 @@ const simulateChatResponse = (conversationHistory, examContext) => {
     reply = `Family expectations can weigh heavier than the syllabus itself. It comes from a place of love and anxiety for your future, but it creates intense pressure. \n\nRemember: your worth is not tied to a single exam result. Try to have an open, calm chat with your parents during a relaxed moment. Let them know you are giving it your absolute best, and that their support and trust help you perform better than pressure.`;
     copingTip = "Write down three things you appreciate about yourself that have nothing to do with exams.";
   } else {
-    reply = `Hello! I am ZenBot, your mental well-being companion. Preparing for ${examContext.targetExam || 'competitive exams'} is a challenging journey, and it is completely normal to feel stressed or anxious at times. \n\nI can help you build coping strategies, break down your goals, or analyze your journals. How are you feeling today? Are you facing syllabus overwhelm, mock test fatigue, or just need a calm space to vent?`;
-    copingTip = "Take a slow, deep breath: inhale for 4 seconds, hold for 4, exhale for 4.";
+    if (conversationHistory && conversationHistory.length > 1) {
+      reply = `I hear you. Preparing for ${examContext.targetExam || 'your test'} calls for a lot of resilience, and it is natural to look for direction. \n\nTell me more about what is on your mind. Are you struggling with mock test scores, sleep fatigue, study-life balance planning, or feeling pressure from expectations? I can suggest specific exercises or help you structure your study targets.`;
+      copingTip = "Try writing down your three primary concerns to externalize them.";
+    } else {
+      reply = `Hello! I am ZenBot, your mental well-being companion. Preparing for ${examContext.targetExam || 'competitive exams'} is a challenging journey, and it is normal to feel stressed or anxious at times. \n\nI can help you build coping strategies, break down your goals, or analyze your journals. How are you feeling today? Are you facing syllabus overwhelm, mock test fatigue, or just need a calm space to vent?`;
+      copingTip = "Take a slow, deep breath: inhale for 4 seconds, hold for 4, exhale for 4.";
+    }
   }
 
   return {
